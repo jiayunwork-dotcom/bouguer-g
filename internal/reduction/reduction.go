@@ -24,7 +24,7 @@ func MeanAnomaly(anoms []float64) (float64, error) {
 	for _, a := range anoms {
 		sum += a
 	}
-	return sum / float64(len(anoms)), nil
+	return fillMean(sum / float64(len(anoms))), nil
 }
 
 // StdDev returns the population standard deviation of the anomaly values, a
