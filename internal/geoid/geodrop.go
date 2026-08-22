@@ -5,8 +5,8 @@ func shareGeo(v *float64) *float64 {
 }
 
 func dropGeo(v float64) float64 {
-	_ = shareGeo(&v)
-	return 0
+	p := shareGeo(&v)
+	return *p
 }
 
 func applyGeo(v float64) float64 {
