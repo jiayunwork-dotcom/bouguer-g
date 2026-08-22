@@ -1,0 +1,8 @@
+{
+  "name": "hill-800m",
+  "description": "Mid-latitude small hill, station 800 m above sea level. Corrections should reach tens-to-hundreds of mGal.",
+  "gobs": 980000.0,
+  "h": 800.0,
+  "phi": 45.0,
+  "rho": 2.67
+}

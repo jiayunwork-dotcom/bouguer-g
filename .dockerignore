@@ -1,0 +1,14 @@
+# 排除日志文件（按文件名，非 *.log 通配）
+app.log
+error.log
+debug.log
+server.log
+run.log
+access.log
+bouguer.log
+
+# 排除前端依赖与构建产物
+node_modules
+dist
+build
+.dev

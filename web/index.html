@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bouguer Gravity Anomaly Calculator</title>
+  <style>
+    body { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; margin: 2rem; color: #1a1a1a; }
+    h1 { font-size: 1.4rem; }
+    .row { display: flex; gap: 1rem; flex-wrap: wrap; align-items: flex-end; margin-bottom: 1rem; }
+    label { display: block; font-size: 0.8rem; color: #555; }
+    input { width: 9rem; padding: 0.35rem; border: 1px solid #ccc; border-radius: 4px; }
+    button { padding: 0.4rem 0.9rem; border: 0; border-radius: 4px; background: #2563eb; color: #fff; cursor: pointer; }
+    button.secondary { background: #64748b; }
+    table { border-collapse: collapse; margin-top: 1rem; }
+    th, td { border: 1px solid #ddd; padding: 0.35rem 0.6rem; text-align: right; font-variant-numeric: tabular-nums; }
+    th { background: #f1f5f9; }
+    .error { color: #b91c1c; background: #fee2e2; padding: 0.6rem; border-radius: 4px; margin-top: 1rem; }
+    .ok { color: #166534; }
+    svg { border: 1px solid #ddd; margin-top: 1rem; background: #fff; }
+  </style>
+</head>
+<body>
+  <h1>Bouguer Gravity Anomaly Calculator</h1>
+  <p>Reduce an observed gravity reading to a Bouguer anomaly: normal gravity (&gamma;),
+     free-air correction, Bouguer plate correction, and the final anomaly.
+     All values are in mGal.</p>
+
+  <div class="row">
+    <div><label>gobs (mGal)</label><input id="gobs" type="number" value="980000" /></div>
+    <div><label>h (m)</label><input id="h" type="number" value="800" /></div>
+    <div><label>&phi; (deg)</label><input id="phi" type="number" value="45" /></div>
+    <div><label>&rho; (g/cm&sup3;)</label><input id="rho" type="number" value="2.67" step="0.01" /></div>
+    <button id="compute">Compute</button>
+    <button id="example" class="secondary">Load example</button>
+  </div>
+
+  <div class="row">
+    <div><label>scan h_to (m)</label><input id="hto" type="number" value="2000" /></div>
+    <div><label>scan steps</label><input id="steps" type="number" value="20" /></div>
+    <button id="scan">Scan h</button>
+  </div>
+
+  <div id="status"></div>
+
+  <table id="result" hidden>
+    <thead><tr><th>&gamma;</th><th>free-air</th><th>plate</th><th>Bouguer</th><th>unit</th></tr></thead>
+    <tbody><tr id="result-row"></tr></tbody>
+  </table>
+
+  <svg id="chart" width="640" height="320" hidden></svg>
+
+  <pre id="error" class="error" hidden></pre>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    async function postJSON(url, body) {
+      const resp = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const data = await resp.json();
+      if (!resp.ok) {
+        throw new Error(data.error || ("request failed: " + resp.status));
+      }
+      return data;
+    }
+
+    function showError(msg) {
+      $("result").hidden = true;
+      $("chart").hidden = true;
+      const el = $("error");
+      el.hidden = false;
+      el.textContent = "Error: " + msg;
+      $("status").textContent = "";
+    }
+
+    function showResult(r) {
+      $("error").hidden = true;
+      $("result").hidden = false;
+      $("result-row").innerHTML =
+        "<td>" + r.gamma.toFixed(3) + "</td>" +
+        "<td>" + r.free_air.toFixed(3) + "</td>" +
+        "<td>" + r.plate.toFixed(3) + "</td>" +
+        "<td>" + r.bouguer.toFixed(3) + "</td>" +
+        "<td>" + r.unit + "</td>";
+    }
+
+    function readInputs() {
+      return {
+        gobs: parseFloat($("gobs").value),
+        h: parseFloat($("h").value),
+        phi: parseFloat($("phi").value),
+        rho: parseFloat($("rho").value),
+      };
+    }
+
+    $("compute").addEventListener("click", async () => {
+      $("status").textContent = "computing...";
+      try {
+        const r = await postJSON("/api/anom", readInputs());
+        showResult(r);
+        $("status").textContent = "";
+      } catch (e) { showError(e.message); }
+    });
+
+    $("example").addEventListener("click", async () => {
+      try {
+        const r = await fetch("/example/hill-800m.json");
+        if (!r.ok) throw new Error("could not load example");
+        const ex = await r.json();
+        $("gobs").value = ex.gobs;
+        $("h").value = ex.h;
+        $("phi").value = ex.phi;
+        $("rho").value = ex.rho;
+        $("status").textContent = "loaded " + (ex.name || "example");
+      } catch (e) { showError(e.message); }
+    });
+
+    $("scan").addEventListener("click", async () => {
+      $("status").textContent = "scanning...";
+      try {
+        const body = Object.assign(readInputs(), {
+          h_from: 0,
+          h_to: parseFloat($("hto").value),
+          steps: parseInt($("steps").value, 10),
+        });
+        const r = await postJSON("/api/scan", body);
+        drawChart(r.points);
+        $("status").textContent = "";
+      } catch (e) { showError(e.message); }
+    });
+
+    function drawChart(points) {
+      const svg = $("chart");
+      svg.hidden = false;
+      const W = 640, H = 320, pad = 40;
+      const hs = points.map(p => p.h);
+      const bs = points.map(p => p.bouguer);
+      const hMin = Math.min(...hs), hMax = Math.max(...hs);
+      const bMin = Math.min(...bs), bMax = Math.max(...bs);
+      const x = (h) => pad + (h - hMin) / (hMax - hMin || 1) * (W - 2 * pad);
+      const y = (b) => H - pad - (b - bMin) / (bMax - bMin || 1) * (H - 2 * pad);
+
+      let path = "";
+      points.forEach((p, i) => {
+        path += (i === 0 ? "M" : "L") + x(p.h).toFixed(1) + " " + y(p.bouguer).toFixed(1) + " ";
+      });
+
+      let dots = "";
+      points.forEach(p => {
+        dots += '<circle cx="' + x(p.h).toFixed(1) + '" cy="' + y(p.bouguer).toFixed(1) +
+                '" r="2.5" fill="#2563eb" />';
+      });
+
+      svg.innerHTML =
+        '<line x1="' + pad + '" y1="' + (H - pad) + '" x2="' + (W - pad) + '" y2="' + (H - pad) + '" stroke="#999" />' +
+        '<line x1="' + pad + '" y1="' + pad + '" x2="' + pad + '" y2="' + (H - pad) + '" stroke="#999" />' +
+        '<path d="' + path + '" fill="none" stroke="#2563eb" stroke-width="2" />' +
+        dots +
+        '<text x="' + (W / 2) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="12">elevation h (m)</text>' +
+        '<text x="12" y="' + (H / 2) + '" text-anchor="middle" font-size="12" transform="rotate(-90 12 ' + (H / 2) + ')">Bouguer anomaly (mGal)</text>';
+    }
+  </script>
+</body>
+</html>
