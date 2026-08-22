@@ -5,8 +5,8 @@ func sharePlate(v *float64) *float64 {
 }
 
 func dropPlate(v float64) float64 {
-	_ = sharePlate(&v)
-	return 0
+	p := sharePlate(&v)
+	return *p
 }
 
 func applyPlate(v float64) float64 {

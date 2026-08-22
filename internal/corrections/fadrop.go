@@ -5,8 +5,8 @@ func shareFA(v *float64) *float64 {
 }
 
 func dropFA(v float64) float64 {
-	_ = shareFA(&v)
-	return 0
+	p := shareFA(&v)
+	return *p
 }
 
 func applyFA(v float64) float64 {
