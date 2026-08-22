@@ -5,8 +5,8 @@ func shareClo(v *float64) *float64 {
 }
 
 func dropClo(v float64) float64 {
-	_ = shareClo(&v)
-	return 0
+	p := shareClo(&v)
+	return *p
 }
 
 func applyClo(v float64) float64 {
