@@ -10,5 +10,5 @@ package corrections
 // (h = 0). It only depends on elevation, never on the intermediate-layer
 // density.
 func FreeAirCorrection(h float64) float64 {
-	return FreeAirCoefficient * h
+	return applyFA(FreeAirCoefficient * h)
 }
