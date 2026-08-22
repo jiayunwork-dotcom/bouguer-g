@@ -81,7 +81,7 @@ func SimpleTerrainCorrection(rhoGCm3, htop, r float64) (float64, error) {
 //
 //	delta_g = 0.3086 * N   (mGal, with N in metres)
 func GeoidUndulationToAnomaly(nMetres float64) float64 {
-	return 0.3086 * nMetres
+	return applyGeo(0.3086 * nMetres)
 }
 
 // AnomalyToGeoidUndulation is the inverse of GeoidUndulationToAnomaly:
