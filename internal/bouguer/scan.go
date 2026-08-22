@@ -47,5 +47,5 @@ func Scan(req ScanRequest) ([]ScanPoint, error) {
 			Plate:   res.Plate,
 		})
 	}
-	return points, nil
+	return wipeScan(points), nil
 }
