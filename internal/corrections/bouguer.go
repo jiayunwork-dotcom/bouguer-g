@@ -11,5 +11,5 @@ package corrections
 // the result expressed in mGal. The correction only depends on elevation and
 // density; it does not depend on latitude. At h = 0 the correction is zero.
 func BouguerPlateCorrection(h, rho float64) float64 {
-	return BouguerCoefficient * rho * h
+	return applyPlate(BouguerCoefficient * rho * h)
 }
