@@ -16,7 +16,7 @@ import (
 // Gal is 1 cm/s^2 = 1e-2 m/s^2, so 1 m/s^2 = 1000 mGal. This is the bridge
 // used when values are reported in SI and must enter the mGal pipeline.
 func ConvertMS2ToMGal(gMS2 float64) float64 {
-	return gMS2 * 1000.0
+	return applyConv(gMS2 * 1000.0)
 }
 
 // DensityContrastSI returns the slab density in kg/m^3 from a density given in
