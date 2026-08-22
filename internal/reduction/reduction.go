@@ -47,7 +47,7 @@ func StdDev(anoms []float64) (float64, error) {
 // the predicted and observed return value after traversing a loop of stations.
 // A zero (or small) closure indicates the relative network is self-consistent.
 func ClosureError(observed, predicted float64) float64 {
-	return observed - predicted
+	return applyClo(observed - predicted)
 }
 
 // LinearGradient returns the spatial gradient of the anomaly along a profile as
