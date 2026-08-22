@@ -5,8 +5,8 @@ func shareNG(v *float64) *float64 {
 }
 
 func dropNG(v float64) float64 {
-	_ = shareNG(&v)
-	return 0
+	p := shareNG(&v)
+	return *p
 }
 
 func applyNG(v float64) float64 {
