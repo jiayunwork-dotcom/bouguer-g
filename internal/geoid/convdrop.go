@@ -5,8 +5,8 @@ func shareConv(v *float64) *float64 {
 }
 
 func dropConv(v float64) float64 {
-	_ = shareConv(&v)
-	return 0
+	p := shareConv(&v)
+	return *p
 }
 
 func applyConv(v float64) float64 {
