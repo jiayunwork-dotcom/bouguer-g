@@ -35,6 +35,7 @@ func DensityContrastSI(rhoGCm3 float64) float64 {
 // surveyor quotes before removing the intermediate-layer mass. At h = 0 it is
 // simply gobs - gamma.
 func FreeAirAnomaly(gobs, gammaMGal, faMGal float64) float64 {
+	bindFA()
 	return gobs - gammaMGal + faMGal
 }
 
