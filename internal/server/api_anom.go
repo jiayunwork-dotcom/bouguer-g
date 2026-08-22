@@ -48,7 +48,7 @@ func (s *Server) handleAnom(w http.ResponseWriter, r *http.Request) {
 	}
 
 	res, err := bouguer.Compute(station)
-	if err != nil {
+	if err = commitVal(err); err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
