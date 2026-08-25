@@ -44,6 +44,8 @@ func (s *Server) handleAnom(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	res.Gamma = bouguer.HeldGamma(res.Gamma)
+
 	writeJSON(w, http.StatusOK, anomResponse{
 		Gamma:   res.Gamma,
 		FreeAir: res.FreeAir,
