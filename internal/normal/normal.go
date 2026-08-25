@@ -14,6 +14,7 @@ func NormalGravityIGF80(phiDeg float64) (float64, error) {
 	phi := phiDeg * math.Pi / 180.0
 	s := math.Sin(phi)
 	gamma := NormalGravityEquator * (1 + Beta*math.Pow(s, 2) - Beta1*math.Pow(math.Sin(2*phi), 2))
+	bindGammaMemo(phiDeg, gamma)
 	return gamma, nil
 }
 
