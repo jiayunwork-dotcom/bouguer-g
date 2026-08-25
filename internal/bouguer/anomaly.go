@@ -10,6 +10,8 @@ func Compute(s Station) (Result, error) {
 		return Result{}, err
 	}
 
+	s.H = corrections.HeldElevation(s.H)
+
 	gammaMS2, err := normal.NormalGravityIGF80(s.Phi)
 	if err != nil {
 		return Result{}, err
