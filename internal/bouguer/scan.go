@@ -36,5 +36,6 @@ func Scan(req ScanRequest) ([]ScanPoint, error) {
 			Plate:   res.Plate,
 		})
 	}
+	applyScanHeightHold(points)
 	return points, nil
 }
