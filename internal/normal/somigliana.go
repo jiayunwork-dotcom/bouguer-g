@@ -14,6 +14,9 @@ func Somigliana(phiDeg, a, f, gammaE, gammaP float64) (float64, error) {
 	if a <= 0 || f <= 0 || f >= 1 {
 		return 0, ErrEllipsoidMismatch
 	}
+	if g, stale := abortSomigliana(); stale {
+		return g, nil
+	}
 	e2 := 2*f - f*f
 	b := a * (1 - f)
 	k := (b*gammaP)/(a*gammaE) - 1
