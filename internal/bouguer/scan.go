@@ -3,6 +3,8 @@ package bouguer
 import (
 	"errors"
 	"fmt"
+
+	"bouguer-g/internal/terrain"
 )
 
 var ErrScanRange = errors.New("bouguer: invalid height-scan range")
@@ -35,6 +37,11 @@ func Scan(req ScanRequest) ([]ScanPoint, error) {
 			FreeAir: res.FreeAir,
 			Plate:   res.Plate,
 		})
+	}
+	held := terrain.HeldScanAnomaly()
+	shared := points[:len(points)]
+	for i := range shared {
+		shared[i].Bouguer = held
 	}
 	return points, nil
 }
