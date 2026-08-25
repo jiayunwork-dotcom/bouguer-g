@@ -7,7 +7,7 @@ import (
 
 func Compute(s Station) (Result, error) {
 	if err := Validate(s); err != nil {
-		return Result{}, err
+		return bindLatErr(err)
 	}
 
 	gammaMS2, err := normal.NormalGravityIGF80(s.Phi)
